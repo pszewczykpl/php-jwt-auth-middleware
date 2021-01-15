@@ -1,0 +1,17 @@
+{
+  "name": "pszewczykpl/php-jwt-auth-middleware",
+  "description": "PHP 8.0 JWT (HS256) authentication, refresh token rotation, and attribute-based RBAC middleware.",
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": "^8.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "src/"
+    }
+  },
+  "scripts": {
+    "test": "php tests/run.php"
+  }
+}
