@@ -29,4 +29,19 @@ final class TokenException extends RuntimeException
     {
         return new self('Token has expired', self::CODE_EXPIRED);
     }
+
+    public static function notYetValid(): self
+    {
+        return new self('Token is not valid yet', self::CODE_NOT_BEFORE);
+    }
+
+    public static function unsupportedAlgorithm(string $alg): self
+    {
+        return new self('Unsupported JWT algorithm: ' . $alg, self::CODE_UNSUPPORTED_ALG);
+    }
+
+    public static function revoked(string $reason = 'Token has been revoked'): self
+    {
+        return new self($reason, self::CODE_REVOKED);
+    }
 }
