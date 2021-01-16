@@ -59,4 +59,13 @@ final class AuthService
         $this->refreshStore->revokeByHash($hash);
         return $this->mintPair($record->getSubject(), $record->getRoles(), $record->getFamilyId());
     }
+
+    public function logout(string $rawRefreshToken): void
+    {
+        $hash = $this->hashToken($rawRefreshToken);
+        $record = $this->refreshStore->findByHash($hash);
+        if ($record !== null) {
+            $this->refreshStore->revokeFamily($record->getFamilyId());
+        }
+    }
 }
