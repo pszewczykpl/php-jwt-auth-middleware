@@ -24,4 +24,39 @@ final class AuthService
     ) {
         $this->clock = $clock !== null ? Closure::fromCallable($clock) : static fn (): int => time();
     }
+
+    /**
+     * @param string|int $subject
+     * @param string[] $roles
+     * @param array<string, mixed> $customClaims
+     */
+    public function issueTokens(string|int $subject, array $roles = [], array $customClaims = []): TokenPair
+    {
+        $familyId = bin2hex(random_bytes(16));
+        return $this->mintPair($subject, $roles, $familyId, $customClaims);
+    }
+
+    public function refresh(string $rawRefreshToken): TokenPair
+    {
+        $hash = $this->hashToken($rawRefreshToken);
+        $record = $this->refreshStore->findByHash($hash);
+        if ($record === null) {
+            throw TokenException::revoked('Unknown refresh token');
+        }
+
+        if ($record->isRevoked()) {
+            // Replay detected: invalidate the entire token family to contain compromise.
+            $this->refreshStore->revokeFamily($record->getFamilyId());
+            throw TokenException::revoked('Refresh token reuse detected; session family revoked');
+        }
+
+        $now = ($this->clock)();
+        if ($record->getExpiresAt() <= $now) {
+            $this->refreshStore->revokeByHash($hash);
+            throw TokenException::expired();
+        }
+
+        $this->refreshStore->revokeByHash($hash);
+        return $this->mintPair($record->getSubject(), $record->getRoles(), $record->getFamilyId());
+    }
 }
