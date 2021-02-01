@@ -24,4 +24,21 @@ final class JwtSigner
         }
         $this->clock = $clock !== null ? Closure::fromCallable($clock) : static fn (): int => time();
     }
+
+    public function sign(TokenPayload $payload): string
+    {
+        $header = $this->base64UrlEncode(json_encode(
+            ['alg' => 'HS256', 'typ' => 'JWT'],
+            JSON_THROW_ON_ERROR
+        ));
+        $body = $this->base64UrlEncode(json_encode(
+            $payload->toArray(),
+            JSON_THROW_ON_ERROR
+        ));
+        $signature = $this->base64UrlEncode(
+            hash_hmac('sha256', $header . '.' . $body, $this->secret, true)
+        );
+
+        return $header . '.' . $body . '.' . $signature;
+    }
 }
