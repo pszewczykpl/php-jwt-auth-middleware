@@ -24,4 +24,14 @@ final class RefreshTokenRecord
     {
         return $this->tokenHash;
     }
+
+    public function getFamilyId(): string
+    {
+        return $this->familyId;
+    }
+
+    public function getSubject(): string|int
+    {
+        return $this->subject;
+    }
 }
