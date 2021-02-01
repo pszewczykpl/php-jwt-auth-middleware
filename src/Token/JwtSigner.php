@@ -41,4 +41,66 @@ final class JwtSigner
 
         return $header . '.' . $body . '.' . $signature;
     }
+
+    public function verify(string $jwt): TokenPayload
+    {
+        if (trim($jwt) === '') {
+            throw TokenException::malformed('empty token');
+        }
+
+        $parts = explode('.', $jwt);
+        if (count($parts) !== 3) {
+            throw TokenException::malformed('expected 3 dot-separated segments');
+        }
+
+        [$encodedHeader, $encodedBody, $encodedSignature] = $parts;
+        if ($encodedHeader === '' || $encodedBody === '' || $encodedSignature === '') {
+            throw TokenException::malformed('empty token segment');
+        }
+
+        $header = $this->decodeJsonObject($encodedHeader, 'header');
+        $alg = $header['alg'] ?? null;
+        if (!is_string($alg) || $alg !== 'HS256') {
+            throw TokenException::unsupportedAlgorithm(is_string($alg) ? $alg : 'missing');
+        }
+
+        $expectedSig = $this->base64UrlEncode(
+            hash_hmac('sha256', $encodedHeader . '.' . $encodedBody, $this->secret, true)
+        );
+        if (!hash_equals($expectedSig, $encodedSignature)) {
+            throw TokenException::invalidSignature();
+        }
+
+        $claims = $this->decodeJsonObject($encodedBody, 'payload');
+        $payload = TokenPayload::fromArray($claims);
+        $now = ($this->clock)();
+
+        if ($payload->getExpiresAt() + $this->leewaySeconds <= $now) {
+            throw TokenException::expired();
+        }
+
+        if ($payload->getNotBefore() !== null && ($payload->getNotBefore() - $this->leewaySeconds) > $now) {
+            throw TokenException::notYetValid();
+        }
+
+        return $payload;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function decodeJsonObject(string $segment, string $label): array
+    {
+        try {
+            $decoded = json_decode($this->base64UrlDecode($segment), true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            throw TokenException::malformed('invalid JSON ' . $label);
+        }
+
+        if (!is_array($decoded)) {
+            throw TokenException::malformed($label . ' must be a JSON object');
+        }
+
+        return $decoded;
+    }
 }
