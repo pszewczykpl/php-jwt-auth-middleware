@@ -34,4 +34,14 @@ final class TokenPayload
     {
         return $this->roles;
     }
+
+    public function hasRole(string $role): bool
+    {
+        return in_array($role, $this->roles, true);
+    }
+
+    public function getIssuedAt(): int
+    {
+        return $this->issuedAt;
+    }
 }
