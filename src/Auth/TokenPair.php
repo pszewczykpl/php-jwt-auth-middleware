@@ -17,4 +17,14 @@ final class TokenPair
     {
         return $this->accessToken;
     }
+
+    public function getRefreshToken(): string
+    {
+        return $this->refreshToken;
+    }
+
+    public function getExpiresIn(): int
+    {
+        return $this->expiresIn;
+    }
 }
