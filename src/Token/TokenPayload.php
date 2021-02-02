@@ -44,4 +44,14 @@ final class TokenPayload
     {
         return $this->issuedAt;
     }
+
+    public function getExpiresAt(): int
+    {
+        return $this->expiresAt;
+    }
+
+    public function getTokenId(): string
+    {
+        return $this->tokenId;
+    }
 }
