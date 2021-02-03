@@ -33,4 +33,21 @@ final class Request
     {
         return $this->path;
     }
+
+    public function getHeader(string $name): ?string
+    {
+        return $this->normalizedHeaders[strtolower($name)] ?? null;
+    }
+
+    public function getAttribute(string $name, mixed $default = null): mixed
+    {
+        return $this->attributes[$name] ?? $default;
+    }
+
+    public function withAttribute(string $name, mixed $value): self
+    {
+        $next = $this->attributes;
+        $next[$name] = $value;
+        return new self($this->method, $this->path, $this->headers, $next);
+    }
 }
