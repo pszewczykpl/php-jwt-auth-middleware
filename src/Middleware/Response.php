@@ -32,4 +32,17 @@ final class Response
     {
         return $this->statusCode;
     }
+
+    public function getBody(): string
+    {
+        return $this->body;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getHeaders(): array
+    {
+        return $this->headers;
+    }
 }
