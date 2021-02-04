@@ -18,4 +18,20 @@ final class InMemoryRefreshTokenStore implements RefreshTokenStoreInterface
     {
         return $this->records[$tokenHash] ?? null;
     }
+
+    public function revokeByHash(string $tokenHash): void
+    {
+        if (isset($this->records[$tokenHash])) {
+            $this->records[$tokenHash] = $this->records[$tokenHash]->withRevoked();
+        }
+    }
+
+    public function revokeFamily(string $familyId): void
+    {
+        foreach ($this->records as $hash => $record) {
+            if ($record->getFamilyId() === $familyId) {
+                $this->records[$hash] = $record->withRevoked();
+            }
+        }
+    }
 }
