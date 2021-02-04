@@ -6,10 +6,6 @@ namespace App\Store;
 
 final class RefreshTokenRecord
 {
-    /**
-     * @param string|int $subject
-     * @param string[] $roles
-     */
     public function __construct(
         private string $tokenHash,
         private string $familyId,
@@ -33,5 +29,32 @@ final class RefreshTokenRecord
     public function getSubject(): string|int
     {
         return $this->subject;
+    }
+
+    public function getRoles(): array
+    {
+        return $this->roles;
+    }
+
+    public function getExpiresAt(): int
+    {
+        return $this->expiresAt;
+    }
+
+    public function isRevoked(): bool
+    {
+        return $this->revoked;
+    }
+
+    public function withRevoked(): self
+    {
+        return new self(
+            tokenHash: $this->tokenHash,
+            familyId: $this->familyId,
+            subject: $this->subject,
+            roles: $this->roles,
+            expiresAt: $this->expiresAt,
+            revoked: true,
+        );
     }
 }
