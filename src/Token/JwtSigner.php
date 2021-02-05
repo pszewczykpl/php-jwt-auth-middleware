@@ -103,4 +103,24 @@ final class JwtSigner
 
         return $decoded;
     }
+
+    private function base64UrlEncode(string $raw): string
+    {
+        return rtrim(strtr(base64_encode($raw), '+/', '-_'), '=');
+    }
+
+    private function base64UrlDecode(string $encoded): string
+    {
+        $remainder = strlen($encoded) % 4;
+        if ($remainder > 0) {
+            $encoded .= str_repeat('=', 4 - $remainder);
+        }
+
+        $decoded = base64_decode(strtr($encoded, '-_', '+/'), true);
+        if ($decoded === false) {
+            throw TokenException::malformed('invalid base64url segment');
+        }
+
+        return $decoded;
+    }
 }
