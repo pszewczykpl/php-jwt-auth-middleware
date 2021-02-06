@@ -31,3 +31,43 @@ final class ReportsController
         return Response::json(200, ['deleted' => true]);
     }
 }
+
+$passed = 0;
+$failed = 0;
+
+function test(string $name, callable $fn): void
+{
+    global $passed, $failed;
+    try {
+        $fn();
+        $passed++;
+        echo "[PASS] {$name}\n";
+    } catch (Throwable $e) {
+        $failed++;
+        echo "[FAIL] {$name}: {$e->getMessage()}\n";
+    }
+}
+
+function assertSame(mixed $expected, mixed $actual, string $msg = ''): void
+{
+    if ($expected !== $actual) {
+        $prefix = $msg !== '' ? $msg . ': ' : '';
+        throw new RuntimeException($prefix . 'expected ' . var_export($expected, true) . ', got ' . var_export($actual, true));
+    }
+}
+
+function assertThrows(string $expectedClass, callable $fn, ?int $expectedCode = null): void
+{
+    try {
+        $fn();
+    } catch (Throwable $e) {
+        if (!$e instanceof $expectedClass) {
+            throw new RuntimeException("Expected {$expectedClass}, got " . $e::class . ": {$e->getMessage()}");
+        }
+        if ($expectedCode !== null && $e->getCode() !== $expectedCode) {
+            throw new RuntimeException("Expected code {$expectedCode}, got {$e->getCode()}");
+        }
+        return;
+    }
+    throw new RuntimeException("Expected exception {$expectedClass}, but none was thrown");
+}
