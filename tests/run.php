@@ -71,3 +71,28 @@ function assertThrows(string $expectedClass, callable $fn, ?int $expectedCode = 
     }
     throw new RuntimeException("Expected exception {$expectedClass}, but none was thrown");
 }
+
+$secret = 'super-secret-signing-key-2021';
+$now = 1610640000;
+$clock = static function () use (&$now): int {
+    return $now;
+};
+
+test('JwtSigner signs and verifies valid HS256 token', function () use ($secret, $clock, &$now): void {
+    $signer = new JwtSigner($secret, $clock);
+    $payload = new TokenPayload(
+        subject: 'user-42',
+        roles: ['user', 'editor'],
+        issuedAt: $now,
+        expiresAt: $now + 900,
+        tokenId: 'jti-1',
+        customClaims: ['tenant' => 'acme'],
+    );
+
+    $jwt = $signer->sign($payload);
+    $decoded = $signer->verify($jwt);
+
+    assertSame('user-42', $decoded->getSubject());
+    assertSame(['user', 'editor'], $decoded->getRoles());
+    assertSame('acme', $decoded->getCustomClaims()['tenant']);
+});
