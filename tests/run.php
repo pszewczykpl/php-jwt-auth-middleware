@@ -96,3 +96,15 @@ test('JwtSigner signs and verifies valid HS256 token', function () use ($secret,
     assertSame(['user', 'editor'], $decoded->getRoles());
     assertSame('acme', $decoded->getCustomClaims()['tenant']);
 });
+
+test('JwtSigner rejects expired token and honors leeway', function () use ($secret, $clock, &$now): void {
+    $strictSigner = new JwtSigner($secret, $clock);
+    $leewaySigner = new JwtSigner($secret, $clock, leewaySeconds: 30);
+
+    $payload = new TokenPayload('user-1', ['user'], $now - 600, $now - 10, 'jti-exp');
+    $jwt = $strictSigner->sign($payload);
+
+    assertThrows(TokenException::class, fn () => $strictSigner->verify($jwt), TokenException::CODE_EXPIRED);
+    $decoded = $leewaySigner->verify($jwt);
+    assertSame('user-1', $decoded->getSubject());
+});
