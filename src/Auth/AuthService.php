@@ -68,4 +68,40 @@ final class AuthService
             $this->refreshStore->revokeFamily($record->getFamilyId());
         }
     }
+
+    /**
+     * @param string|int $subject
+     * @param string[] $roles
+     * @param array<string, mixed> $customClaims
+     */
+    private function mintPair(string|int $subject, array $roles, string $familyId, array $customClaims = []): TokenPair
+    {
+        $now = ($this->clock)();
+        $payload = new TokenPayload(
+            subject: $subject,
+            roles: $roles,
+            issuedAt: $now,
+            expiresAt: $now + $this->accessTtlSeconds,
+            tokenId: bin2hex(random_bytes(12)),
+            customClaims: $customClaims,
+        );
+
+        $accessToken = $this->signer->sign($payload);
+        $rawRefresh = bin2hex(random_bytes(32));
+
+        $this->refreshStore->save(new RefreshTokenRecord(
+            tokenHash: $this->hashToken($rawRefresh),
+            familyId: $familyId,
+            subject: $subject,
+            roles: $roles,
+            expiresAt: $now + $this->refreshTtlSeconds,
+        ));
+
+        return new TokenPair($accessToken, $rawRefresh, $this->accessTtlSeconds);
+    }
+
+    private function hashToken(string $rawToken): string
+    {
+        return hash('sha256', $rawToken);
+    }
 }
