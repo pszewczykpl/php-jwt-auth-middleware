@@ -6,6 +6,10 @@ namespace App\Store;
 
 final class RefreshTokenRecord
 {
+    /**
+     * @param string|int $subject
+     * @param string[] $roles
+     */
     public function __construct(
         private string $tokenHash,
         private string $familyId,
@@ -31,6 +35,9 @@ final class RefreshTokenRecord
         return $this->subject;
     }
 
+    /**
+     * @return string[]
+     */
     public function getRoles(): array
     {
         return $this->roles;
