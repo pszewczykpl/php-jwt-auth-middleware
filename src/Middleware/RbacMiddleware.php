@@ -11,6 +11,9 @@ use ReflectionMethod;
 
 final class RbacMiddleware implements MiddlewareInterface
 {
+    /**
+     * @param class-string|object $controller
+     */
     public function __construct(
         private string|object $controller,
         private string $method,
@@ -48,6 +51,11 @@ final class RbacMiddleware implements MiddlewareInterface
         return $next($request);
     }
 
+    /**
+     * Each RequireRole attribute represents an OR-group; multiple attributes are AND-ed.
+     *
+     * @return list<string[]>
+     */
     private function collectRequiredRoles(): array
     {
         $classRef = new ReflectionClass($this->controller);
@@ -60,6 +68,7 @@ final class RbacMiddleware implements MiddlewareInterface
 
         $groups = [];
         foreach ($attributes as $attr) {
+            /** @var RequireRole $instance */
             $instance = $attr->newInstance();
             $groups[] = $instance->getRoles();
         }
