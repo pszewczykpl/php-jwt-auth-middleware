@@ -6,6 +6,11 @@ namespace App\Token;
 
 final class TokenPayload
 {
+    /**
+     * @param string|int $subject
+     * @param string[] $roles
+     * @param array<string, mixed> $customClaims
+     */
     public function __construct(
         private string|int $subject,
         private array $roles,
@@ -22,6 +27,9 @@ final class TokenPayload
         return $this->subject;
     }
 
+    /**
+     * @return string[]
+     */
     public function getRoles(): array
     {
         return $this->roles;
@@ -52,11 +60,17 @@ final class TokenPayload
         return $this->notBefore;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getCustomClaims(): array
     {
         return $this->customClaims;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
         $claims = $this->customClaims;
@@ -73,6 +87,9 @@ final class TokenPayload
         return $claims;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public static function fromArray(array $data): self
     {
         if (!isset($data['sub'], $data['iat'], $data['exp'], $data['jti'])) {
