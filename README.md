@@ -18,3 +18,37 @@ src/
 ├── Store/       # RefreshTokenStoreInterface, RefreshTokenRecord, InMemoryRefreshTokenStore
 └── Token/       # JwtSigner, TokenPayload, TokenException
 ```
+
+## Usage
+
+```php
+use App\Auth\AuthService;
+use App\Auth\RequireRole;
+use App\Middleware\JwtAuthMiddleware;
+use App\Middleware\RbacMiddleware;
+use App\Store\InMemoryRefreshTokenStore;
+use App\Token\JwtSigner;
+
+$signer = new JwtSigner($secret, leewaySeconds: 15);
+$auth = new AuthService($signer, new InMemoryRefreshTokenStore());
+
+$pair = $auth->issueTokens('user-42', ['user', 'editor']);
+$rotated = $auth->refresh($pair->getRefreshToken());
+```
+
+## Running Tests
+
+```bash
+php tests/run.php
+```
+
+With Docker:
+
+```bash
+docker build -t php-jwt-auth-middleware .
+docker run --rm php-jwt-auth-middleware
+```
+
+## License
+
+MIT (c) 2021 Piotr Szewczyk
